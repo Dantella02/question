@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Quick Question For You ❤️</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Floating Hearts Container (Active on Step 4) -->
+  <div id="hearts-container"></div>
+
+  <main class="container">
+    
+    <!-- STEP 1: The Question -->
+    <section id="step1" class="step active">
+      <div class="emoji-header">💌</div>
+      <h1>WILL YOU GO ON A DATE WITH ME?</h1>
+      <p class="subtitle">Choose wisely... 😉</p>
+      <div class="btn-group">
+        <button id="yes-btn" class="btn btn-primary" onclick="goToStep(2)">Yes! ❤️</button>
+        <button id="no-btn" class="btn btn-secondary">No</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Date & Time Picker -->
+    <section id="step2" class="step">
+      <h1>SO... WHEN ARE YOU FREE?</h1>
+      <p class="subtitle">Pick a day and time that works best for you</p>
+
+      <div class="calendar-wrapper">
+        <div class="calendar-header">
+          <button type="button" id="prev-month" class="nav-btn">&lt;</button>
+          <h2 id="month-year"></h2>
+          <button type="button" id="next-month" class="nav-btn">&gt;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calendar-days" class="calendar-days"></div>
+      </div>
+
+      <div class="time-section">
+        <h3>What time?</h3>
+        <div class="time-slots" id="time-slots">
+          <button type="button" class="slot-btn" data-time="12:00 PM">12:00 PM</button>
+          <button type="button" class="slot-btn" data-time="2:30 PM">2:30 PM</button>
+          <button type="button" class="slot-btn" data-time="5:00 PM">5:00 PM</button>
+          <button type="button" class="slot-btn" data-time="7:00 PM">7:00 PM</button>
+          <button type="button" class="slot-btn" data-time="8:30 PM">8:30 PM</button>
+        </div>
+      </div>
+
+      <p id="step2-error" class="error-msg"></p>
+      <button type="button" class="btn btn-primary full-width" onclick="confirmDateTime()">Next &rarr;</button>
+    </section>
+
+    <!-- STEP 3: Activity / Food Selector -->
+    <section id="step3" class="step">
+      <h1>WHAT ARE WE FEELING?</h1>
+      <p class="subtitle">Pick our vibe for the date</p>
+
+      <div class="options-grid" id="options-grid">
+        <div class="option-card" data-choice="Pizza 🍕">
+          <span class="card-emoji">🍕</span>
+          <span class="card-title">Pizza</span>
+        </div>
+        <div class="option-card" data-choice="Sushi 🍣">
+          <span class="card-emoji">🍣</span>
+          <span class="card-title">Sushi</span>
+        </div>
+        <div class="option-card" data-choice="Burgers 🍔">
+          <span class="card-emoji">🍔</span>
+          <span class="card-title">Burgers</span>
+        </div>
+        <div class="option-card" data-choice="Pasta 🍝">
+          <span class="card-emoji">🍝</span>
+          <span class="card-title">Pasta</span>
+        </div>
+        <div class="option-card" data-choice="Tacos 🌮">
+          <span class="card-emoji">🌮</span>
+          <span class="card-title">Tacos</span>
+        </div>
+        <div class="option-card" data-choice="Private Movie 🎬">
+          <span class="card-emoji">🎬</span>
+          <span class="card-title">Private Movie</span>
+        </div>
+      </div>
+
+      <p id="step3-error" class="error-msg"></p>
+      <button type="button" id="finish-btn" class="btn btn-primary full-width" onclick="finishPlan()">Lock It In! ✨</button>
+    </section>
+
+    <!-- STEP 4: Confirmation Summary -->
+    <section id="step4" class="step">
+      <div class="emoji-header">🥳💖</div>
+      <h1>YAY!! IT'S A DATE!</h1>
+      <p class="subtitle">Screenshot this or just get ready—I've got everything handled.</p>
+
+      <div class="summary-card">
+        <div class="summary-row">
+          <span class="label">📅 Date:</span>
+          <span class="value" id="summary-date">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">⏰ Time:</span>
+          <span class="value" id="summary-time">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">✨ Vibe:</span>
+          <span class="value" id="summary-activity">—</span>
+        </div>
+      </div>
+
+      <p id="send-status" class="status-note">Sending your choices to me...</p>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
