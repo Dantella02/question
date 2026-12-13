@@ -192,19 +192,29 @@ async function sendChoices() {
     return;
   }
 
+  const formData = new FormData();
+  formData.append("Vibe", datePlan.activity);
+  formData.append("Date", datePlan.date);
+  formData.append("Time", datePlan.time);
+  formData.append("_subject", `Date Accepted: ${datePlan.activity} on ${datePlan.date}`);
+
   try {
     const response = await fetch(FORMSPREE_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(datePlan)
+      headers: { "Accept": "application/json" },
+      body: formData
     });
 
+    const result = await response.json();
+
     if (response.ok) {
-      statusEl.textContent = "✅ Sent! I just got notified of your choices.";
+      statusEl.textContent = "✅ Sent! Your date plan has been received.";
     } else {
-      statusEl.textContent = "Take a quick screenshot and send it to me! 📸";
+      console.error("Formspree error:", result);
+      statusEl.textContent = `Could not send automatically (${result.error || "check form settings"}).`;
     }
   } catch (error) {
-    statusEl.textContent = "Take a quick screenshot and send it to me! 📸";
+    console.error("Network error:", error);
+    statusEl.textContent = "Plan locked in! (Offline or network blocked).";
   }
 }
