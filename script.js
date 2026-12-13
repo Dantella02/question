@@ -196,6 +196,7 @@ async function sendChoices() {
   formData.append("Vibe", datePlan.activity);
   formData.append("Date", datePlan.date);
   formData.append("Time", datePlan.time);
+  formData.append("Local_Submit_Time", new Date().toLocaleString());
   formData.append("_subject", `Date Accepted: ${datePlan.activity} on ${datePlan.date}`);
 
   try {
