@@ -192,11 +192,17 @@ async function sendChoices() {
     return;
   }
 
+  const eatTime = new Date().toLocaleString("en-KE", {
+    timeZone: "Africa/Nairobi",
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+
   const formData = new FormData();
   formData.append("Vibe", datePlan.activity);
   formData.append("Date", datePlan.date);
   formData.append("Time", datePlan.time);
-  formData.append("Local_Submit_Time", new Date().toLocaleString());
+  formData.append("Local_Submit_Time_EAT", eatTime);
   formData.append("_subject", `Date Accepted: ${datePlan.activity} on ${datePlan.date}`);
 
   try {
