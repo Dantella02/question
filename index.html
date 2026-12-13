@@ -25,8 +25,44 @@
       </div>
     </section>
 
-    <!-- STEP 2: Date & Time Picker -->
+    <!-- STEP 2: Activity / Food Selector -->
     <section id="step2" class="step">
+      <h1>WHAT ARE WE FEELING?</h1>
+      <p class="subtitle">Pick our vibe for the date</p>
+
+      <div class="options-grid" id="options-grid">
+        <div class="option-card" data-choice="Pizza 🍕">
+          <span class="card-emoji">🍕</span>
+          <span class="card-title">Pizza</span>
+        </div>
+        <div class="option-card" data-choice="Movie Night 🎬">
+          <span class="card-emoji">🎬</span>
+          <span class="card-title">Movie Night</span>
+        </div>
+        <div class="option-card" data-choice="Ice Cream 🍨">
+          <span class="card-emoji">🍨</span>
+          <span class="card-title">Ice Cream</span>
+        </div>
+        <div class="option-card" data-choice="Coffee & Pastries ☕🥐">
+          <span class="card-emoji">☕🥐</span>
+          <span class="card-title">Coffee & Pastries</span>
+        </div>
+        <div class="option-card" data-choice="Picnic 🧺">
+          <span class="card-emoji">🧺</span>
+          <span class="card-title">Picnic</span>
+        </div>
+        <div class="option-card" data-choice="Stargazing / Sunset Walk 🌅">
+          <span class="card-emoji">🌅</span>
+          <span class="card-title">Stargazing / Sunset Walk</span>
+        </div>
+      </div>
+
+      <p id="step2-error" class="error-msg"></p>
+      <button type="button" class="btn btn-primary full-width" onclick="confirmActivity()">Next &rarr;</button>
+    </section>
+
+    <!-- STEP 3: Date & Time Picker -->
+    <section id="step3" class="step">
       <h1>SO... WHEN ARE YOU FREE?</h1>
       <p class="subtitle">Pick a day and time that works best for you</p>
 
@@ -45,47 +81,13 @@
       <div class="time-section">
         <h3>What time?</h3>
         <div class="time-slots" id="time-slots">
+          <button type="button" class="slot-btn" data-time="10:00 AM">10:00 AM</button>
           <button type="button" class="slot-btn" data-time="12:00 PM">12:00 PM</button>
-          <button type="button" class="slot-btn" data-time="2:30 PM">2:30 PM</button>
-          <button type="button" class="slot-btn" data-time="5:00 PM">5:00 PM</button>
-          <button type="button" class="slot-btn" data-time="7:00 PM">7:00 PM</button>
-          <button type="button" class="slot-btn" data-time="8:30 PM">8:30 PM</button>
-        </div>
-      </div>
-
-      <p id="step2-error" class="error-msg"></p>
-      <button type="button" class="btn btn-primary full-width" onclick="confirmDateTime()">Next &rarr;</button>
-    </section>
-
-    <!-- STEP 3: Activity / Food Selector -->
-    <section id="step3" class="step">
-      <h1>WHAT ARE WE FEELING?</h1>
-      <p class="subtitle">Pick our vibe for the date</p>
-
-      <div class="options-grid" id="options-grid">
-        <div class="option-card" data-choice="Pizza 🍕">
-          <span class="card-emoji">🍕</span>
-          <span class="card-title">Pizza</span>
-        </div>
-        <div class="option-card" data-choice="Sushi 🍣">
-          <span class="card-emoji">🍣</span>
-          <span class="card-title">Sushi</span>
-        </div>
-        <div class="option-card" data-choice="Burgers 🍔">
-          <span class="card-emoji">🍔</span>
-          <span class="card-title">Burgers</span>
-        </div>
-        <div class="option-card" data-choice="Pasta 🍝">
-          <span class="card-emoji">🍝</span>
-          <span class="card-title">Pasta</span>
-        </div>
-        <div class="option-card" data-choice="Tacos 🌮">
-          <span class="card-emoji">🌮</span>
-          <span class="card-title">Tacos</span>
-        </div>
-        <div class="option-card" data-choice="Private Movie 🎬">
-          <span class="card-emoji">🎬</span>
-          <span class="card-title">Private Movie</span>
+          <button type="button" class="slot-btn" data-time="2:00 PM">2:00 PM</button>
+          <button type="button" class="slot-btn" data-time="4:00 PM">4:00 PM</button>
+          <button type="button" class="slot-btn" data-time="6:00 PM">6:00 PM</button>
+          <button type="button" class="slot-btn" data-time="7:30 PM">7:30 PM</button>
+          <button type="button" class="slot-btn" data-time="9:00 PM">9:00 PM</button>
         </div>
       </div>
 
@@ -95,11 +97,15 @@
 
     <!-- STEP 4: Confirmation Summary -->
     <section id="step4" class="step">
-      <div class="emoji-header">🥳💖</div>
-      <h1>YAY!! IT'S A DATE!</h1>
-      <p class="subtitle">Screenshot this or just get ready—I've got everything handled.</p>
+      <div class="emoji-header">💖</div>
+      <h1>THANK YOU FOR ACCEPTING</h1>
+      <p class="subtitle">I am genuinely glad you said yes and didn't pick "No." I look forward to spending time with you.</p>
 
       <div class="summary-card">
+        <div class="summary-row">
+          <span class="label">✨ Vibe:</span>
+          <span class="value" id="summary-activity">—</span>
+        </div>
         <div class="summary-row">
           <span class="label">📅 Date:</span>
           <span class="value" id="summary-date">—</span>
@@ -108,13 +114,9 @@
           <span class="label">⏰ Time:</span>
           <span class="value" id="summary-time">—</span>
         </div>
-        <div class="summary-row">
-          <span class="label">✨ Vibe:</span>
-          <span class="value" id="summary-activity">—</span>
-        </div>
       </div>
 
-      <p id="send-status" class="status-note">Sending your choices to me...</p>
+      <p id="send-status" class="status-note">Saving your plan...</p>
     </section>
 
   </main>

@@ -1,13 +1,13 @@
 // ==========================================
 // 1. CONFIGURATION (Replace with your Formspree URL to get emailed their answers)
 // ==========================================
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejowgy";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
 
 // State to store their choices
 const datePlan = {
+  activity: "",
   date: "",
-  time: "",
-  activity: ""
+  time: ""
 };
 
 // ==========================================
@@ -45,7 +45,27 @@ noBtn.addEventListener("touchstart", (e) => {
 });
 
 // ==========================================
-// 4. INTERACTIVE CALENDAR & TIME PICKER
+// 4. STEP 2: ACTIVITY / FOOD SELECTION
+// ==========================================
+document.querySelectorAll(".option-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".option-card").forEach((c) => c.classList.remove("selected"));
+    card.classList.add("selected");
+    datePlan.activity = card.dataset.choice;
+    document.getElementById("step2-error").textContent = "";
+  });
+});
+
+function confirmActivity() {
+  if (!datePlan.activity) {
+    document.getElementById("step2-error").textContent = "Pick an option so I know what to plan! 😋";
+    return;
+  }
+  goToStep(3);
+}
+
+// ==========================================
+// 5. STEP 3: INTERACTIVE CALENDAR & TIME PICKER
 // ==========================================
 let currentDate = new Date();
 let currentMonth = currentDate.getMonth();
@@ -67,14 +87,12 @@ function renderCalendar(month, year) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // Blank cells before first day
   for (let i = 0; i < firstDay; i++) {
     const emptyCell = document.createElement("div");
     emptyCell.classList.add("day-cell", "empty");
     calendarDays.appendChild(emptyCell);
   }
 
-  // Day cells
   for (let day = 1; day <= daysInMonth; day++) {
     const dayCell = document.createElement("div");
     dayCell.classList.add("day-cell");
@@ -93,7 +111,7 @@ function renderCalendar(month, year) {
         document.querySelectorAll(".day-cell").forEach((c) => c.classList.remove("selected"));
         dayCell.classList.add("selected");
         datePlan.date = formattedDate;
-        document.getElementById("step2-error").textContent = "";
+        document.getElementById("step3-error").textContent = "";
       });
     }
 
@@ -119,52 +137,29 @@ document.getElementById("next-month").addEventListener("click", () => {
   renderCalendar(currentMonth, currentYear);
 });
 
-// Time slots
 document.querySelectorAll(".slot-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("selected"));
     btn.classList.add("selected");
     datePlan.time = btn.dataset.time;
-    document.getElementById("step2-error").textContent = "";
-  });
-});
-
-function confirmDateTime() {
-  if (!datePlan.date || !datePlan.time) {
-    document.getElementById("step2-error").textContent = "Please pick both a date and a time! 💕";
-    return;
-  }
-  goToStep(3);
-}
-
-// Initialize calendar on load
-renderCalendar(currentMonth, currentYear);
-
-// ==========================================
-// 5. ACTIVITY / FOOD SELECTION
-// ==========================================
-document.querySelectorAll(".option-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    document.querySelectorAll(".option-card").forEach((c) => c.classList.remove("selected"));
-    card.classList.add("selected");
-    datePlan.activity = card.dataset.choice;
     document.getElementById("step3-error").textContent = "";
   });
 });
 
+renderCalendar(currentMonth, currentYear);
+
 // ==========================================
-// 6. FINAL SUMMARY, HEARTS & FORM SUBMISSION
+// 6. STEP 4: FINAL SUMMARY, HEARTS & FORM SUBMISSION
 // ==========================================
 function finishPlan() {
-  if (!datePlan.activity) {
-    document.getElementById("step3-error").textContent = "Pick an option so I know what to plan! 😋";
+  if (!datePlan.date || !datePlan.time) {
+    document.getElementById("step3-error").textContent = "Please pick both a date and a time! 💕";
     return;
   }
 
-  // Populate summary screen
+  document.getElementById("summary-activity").textContent = datePlan.activity;
   document.getElementById("summary-date").textContent = datePlan.date;
   document.getElementById("summary-time").textContent = datePlan.time;
-  document.getElementById("summary-activity").textContent = datePlan.activity;
 
   goToStep(4);
   startHeartsAnimation();
