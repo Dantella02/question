@@ -33,28 +33,27 @@ function getEatTimestamp() {
 }
 
 // ==========================================
-// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE + SILENT TRACKING)
+// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE + EVERY-SLIDE TRACKING)
 // ==========================================
 const noBtn = document.getElementById("no-btn");
 let noInitialized = false;
 let homeRect = null;
 let lastEscapeTime = 0;
 
-async function sendSilentNoAlert() {
-  if (noAlertSent || FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
-  noAlertSent = true;
+async function sendEverySlideUpdate() {
+  if (FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
 
-  const alertData = new FormData();
-  alertData.append("Event", "No button escaped multiple times");
-  alertData.append("No_Button_Slides", String(noSlideCount));
-  alertData.append("Local_Submit_Time_EAT", getEatTimestamp());
-  alertData.append("_subject", `Silent Alert: "No" slid ${noSlideCount} times`);
+  const slideData = new FormData();
+  slideData.append("Event", "No button escaped");
+  slideData.append("No_Button_Slides", String(noSlideCount));
+  slideData.append("Local_Submit_Time_EAT", getEatTimestamp());
+  slideData.append("_subject", `No Button Slide #${noSlideCount}`);
 
   try {
     await fetch(FORMSPREE_ENDPOINT, {
       method: "POST",
       headers: { "Accept": "application/json" },
-      body: alertData,
+      body: slideData,
       keepalive: true
     });
   } catch (err) {
@@ -69,9 +68,7 @@ function slideNoButton() {
   lastEscapeTime = now;
 
   noSlideCount++;
-  if (noSlideCount === NO_ALERT_THRESHOLD) {
-    sendSilentNoAlert();
-  }
+  sendEverySlideUpdate();
 
   if (!noInitialized) {
     homeRect = noBtn.getBoundingClientRect();
