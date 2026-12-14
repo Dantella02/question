@@ -2,7 +2,6 @@
 // 1. CONFIGURATION (Replace with your Formspree URL to get emailed their answers)
 // ==========================================
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejowgy";
-const NO_ALERT_THRESHOLD = 5;
 
 // State to store their choices
 const datePlan = {
@@ -12,7 +11,6 @@ const datePlan = {
 };
 
 let noSlideCount = 0;
-let noAlertSent = false;
 
 // ==========================================
 // 2. STEP NAVIGATION
@@ -44,10 +42,11 @@ async function sendEverySlideUpdate() {
   if (FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
 
   const slideData = new FormData();
+  slideData.append("Submission_Type", "Slide_Ping");
   slideData.append("Event", "No button escaped");
   slideData.append("No_Button_Slides", String(noSlideCount));
   slideData.append("Local_Submit_Time_EAT", getEatTimestamp());
-  slideData.append("_subject", `No Button Slide #${noSlideCount}`);
+  slideData.append("_subject", `Slide Ping #${noSlideCount}`);
 
   try {
     await fetch(FORMSPREE_ENDPOINT, {
@@ -283,6 +282,7 @@ async function sendChoices() {
   }
 
   const formData = new FormData();
+  formData.append("Submission_Type", "Date_Accepted");
   formData.append("Vibe", datePlan.activity);
   formData.append("Date", datePlan.date);
   formData.append("Time", datePlan.time);
