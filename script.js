@@ -2,6 +2,7 @@
 // 1. CONFIGURATION (Replace with your Formspree URL to get emailed their answers)
 // ==========================================
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejowgy";
+const NO_ALERT_THRESHOLD = 5;
 
 // State to store their choices
 const datePlan = {
@@ -9,6 +10,9 @@ const datePlan = {
   date: "",
   time: ""
 };
+
+let noSlideCount = 0;
+let noAlertSent = false;
 
 // ==========================================
 // 2. STEP NAVIGATION
@@ -20,19 +24,54 @@ function goToStep(stepNumber) {
   document.getElementById(`step${stepNumber}`).classList.add("active");
 }
 
+function getEatTimestamp() {
+  return new Date().toLocaleString("en-KE", {
+    timeZone: "Africa/Nairobi",
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
 // ==========================================
-// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE)
+// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE + SILENT TRACKING)
 // ==========================================
 const noBtn = document.getElementById("no-btn");
 let noInitialized = false;
 let homeRect = null;
 let lastEscapeTime = 0;
 
+async function sendSilentNoAlert() {
+  if (noAlertSent || FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
+  noAlertSent = true;
+
+  const alertData = new FormData();
+  alertData.append("Event", "No button escaped multiple times");
+  alertData.append("No_Button_Slides", String(noSlideCount));
+  alertData.append("Local_Submit_Time_EAT", getEatTimestamp());
+  alertData.append("_subject", `Silent Alert: "No" slid ${noSlideCount} times`);
+
+  try {
+    await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: alertData,
+      keepalive: true
+    });
+  } catch (err) {
+    // Keep silent so the visitor's screen is never interrupted
+  }
+}
+
 function slideNoButton() {
   const now = Date.now();
   // Match cooldown roughly to the slide duration so it glides smoothly
   if (now - lastEscapeTime < 450) return;
   lastEscapeTime = now;
+
+  noSlideCount++;
+  if (noSlideCount === NO_ALERT_THRESHOLD) {
+    sendSilentNoAlert();
+  }
 
   if (!noInitialized) {
     homeRect = noBtn.getBoundingClientRect();
@@ -246,17 +285,12 @@ async function sendChoices() {
     return;
   }
 
-  const eatTime = new Date().toLocaleString("en-KE", {
-    timeZone: "Africa/Nairobi",
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-
   const formData = new FormData();
   formData.append("Vibe", datePlan.activity);
   formData.append("Date", datePlan.date);
   formData.append("Time", datePlan.time);
-  formData.append("Local_Submit_Time_EAT", eatTime);
+  formData.append("No_Button_Slides", String(noSlideCount));
+  formData.append("Local_Submit_Time_EAT", getEatTimestamp());
   formData.append("_subject", `Date Accepted: ${datePlan.activity} on ${datePlan.date}`);
 
   try {
