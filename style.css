@@ -304,6 +304,11 @@ h1 {
   font-size: 1.6rem;
   animation: floatUp 4s linear forwards;
 }
+#no-btn {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  z-index: 20;
+}
 
 @keyframes floatUp {
   0% {

@@ -21,27 +21,84 @@ function goToStep(stepNumber) {
 }
 
 // ==========================================
-// 3. RUNAWAY "NO" BUTTON LOGIC
+// 3. RUNAWAY "NO" BUTTON LOGIC (SMOOTH SLIDE)
 // ==========================================
 const noBtn = document.getElementById("no-btn");
+let noInitialized = false;
+let homeRect = null;
+let lastEscapeTime = 0;
 
-function moveNoButton() {
-  const padding = 20;
-  const maxX = window.innerWidth - noBtn.offsetWidth - padding;
-  const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+function slideNoButton() {
+  const now = Date.now();
+  // Small cooldown prevents rapid-fire re-triggering while sliding
+  if (now - lastEscapeTime < 180) return;
+  lastEscapeTime = now;
 
-  const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-  const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+  if (!noInitialized) {
+    homeRect = noBtn.getBoundingClientRect();
+    noBtn.style.position = "fixed";
+    noBtn.style.left = `${homeRect.left}px`;
+    noBtn.style.top = `${homeRect.top}px`;
+    noBtn.style.margin = "0";
+    noBtn.style.transform = "translate3d(0px, 0px, 0px)";
+    // Force reflow so the first slide animates smoothly from its starting spot
+    void noBtn.offsetWidth;
+    noInitialized = true;
+  }
 
-  noBtn.style.position = "fixed";
-  noBtn.style.left = `${randomX}px`;
-  noBtn.style.top = `${randomY}px`;
+  const padding = 24;
+  const btnWidth = noBtn.offsetWidth;
+  const btnHeight = noBtn.offsetHeight;
+
+  const minLeft = padding;
+  const maxLeft = Math.max(padding, window.innerWidth - btnWidth - padding);
+  const minTop = padding;
+  const maxTop = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+  // Pick a target position that is meaningfully far from the current spot
+  const currentRect = noBtn.getBoundingClientRect();
+  let targetLeft = currentRect.left;
+  let targetTop = currentRect.top;
+
+  for (let i = 0; i < 8; i++) {
+    const candidateLeft = minLeft + Math.random() * (maxLeft - minLeft);
+    const candidateTop = minTop + Math.random() * (maxTop - minTop);
+    const dist = Math.hypot(candidateLeft - currentRect.left, candidateTop - currentRect.top);
+
+    targetLeft = candidateLeft;
+    targetTop = candidateTop;
+
+    if (dist > 110) break;
+  }
+
+  const dx = targetLeft - homeRect.left;
+  const dy = targetTop - homeRect.top;
+
+  noBtn.style.transform = `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0px)`;
 }
 
-noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("mouseenter", slideNoButton);
+noBtn.addEventListener("pointerenter", (e) => {
+  if (e.pointerType === "mouse") slideNoButton();
+});
 noBtn.addEventListener("touchstart", (e) => {
   e.preventDefault();
-  moveNoButton();
+  slideNoButton();
+}, { passive: false });
+
+// Keep button inside bounds if the window resizes
+window.addEventListener("resize", () => {
+  if (!noInitialized || !homeRect) return;
+  const rect = noBtn.getBoundingClientRect();
+  const padding = 24;
+  const clampedLeft = Math.min(Math.max(rect.left, padding), window.innerWidth - rect.width - padding);
+  const clampedTop = Math.min(Math.max(rect.top, padding), window.innerHeight - rect.height - padding);
+
+  if (clampedLeft !== rect.left || clampedTop !== rect.top) {
+    const dx = clampedLeft - homeRect.left;
+    const dy = clampedTop - homeRect.top;
+    noBtn.style.transform = `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0px)`;
+  }
 });
 
 // ==========================================
