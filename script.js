@@ -11,6 +11,12 @@ const datePlan = {
 };
 
 let noSlideCount = 0;
+let finalSubmitted = false;
+let exitPingSent = false;
+
+const urlParams = new URLSearchParams(window.location.search);
+const recipientTag = (urlParams.get("to") || "Direct_Link").trim() || "Direct_Link";
+const sessionId = `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 
 // ==========================================
 // 2. STEP NAVIGATION
@@ -31,28 +37,37 @@ function getEatTimestamp() {
 }
 
 // ==========================================
-// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE + EVERY-SLIDE TRACKING)
+// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE + SINGLE SUMMARY TRACKING)
 // ==========================================
 const noBtn = document.getElementById("no-btn");
 let noInitialized = false;
 let homeRect = null;
 let lastEscapeTime = 0;
 
-async function sendEverySlideUpdate() {
-  if (FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")) return;
+function sendExitSummaryOnce() {
+  if (
+    finalSubmitted ||
+    exitPingSent ||
+    noSlideCount === 0 ||
+    FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")
+  ) {
+    return;
+  }
+  exitPingSent = true;
 
-  const slideData = new FormData();
-  slideData.append("Submission_Type", "Slide_Ping");
-  slideData.append("Event", "No button escaped");
-  slideData.append("No_Button_Slides", String(noSlideCount));
-  slideData.append("Local_Submit_Time_EAT", getEatTimestamp());
-  slideData.append("_subject", `Slide Ping #${noSlideCount}`);
+  const summaryData = new FormData();
+  summaryData.append("Submission_Type", "Exited_Without_Accepting");
+  summaryData.append("Recipient_Tag", recipientTag);
+  summaryData.append("Session_ID", sessionId);
+  summaryData.append("No_Button_Slides", String(noSlideCount));
+  summaryData.append("Local_Submit_Time_EAT", getEatTimestamp());
+  summaryData.append("_subject", `No Slides (${noSlideCount}) - ${recipientTag}`);
 
   try {
-    await fetch(FORMSPREE_ENDPOINT, {
+    fetch(FORMSPREE_ENDPOINT, {
       method: "POST",
       headers: { "Accept": "application/json" },
-      body: slideData,
+      body: summaryData,
       keepalive: true
     });
   } catch (err) {
@@ -60,14 +75,22 @@ async function sendEverySlideUpdate() {
   }
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    sendExitSummaryOnce();
+  }
+});
+
+window.addEventListener("pagehide", sendExitSummaryOnce);
+
 function slideNoButton() {
   const now = Date.now();
   // Match cooldown roughly to the slide duration so it glides smoothly
   if (now - lastEscapeTime < 450) return;
   lastEscapeTime = now;
 
+  // Count silently in memory; sent once on final acceptance or once on exit
   noSlideCount++;
-  sendEverySlideUpdate();
 
   if (!noInitialized) {
     homeRect = noBtn.getBoundingClientRect();
@@ -281,8 +304,12 @@ async function sendChoices() {
     return;
   }
 
+  finalSubmitted = true;
+
   const formData = new FormData();
   formData.append("Submission_Type", "Date_Accepted");
+  formData.append("Recipient_Tag", recipientTag);
+  formData.append("Session_ID", sessionId);
   formData.append("Vibe", datePlan.activity);
   formData.append("Date", datePlan.date);
   formData.append("Time", datePlan.time);
