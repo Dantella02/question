@@ -21,7 +21,7 @@ function goToStep(stepNumber) {
 }
 
 // ==========================================
-// 3. RUNAWAY "NO" BUTTON LOGIC (SMOOTH SLIDE)
+// 3. RUNAWAY "NO" BUTTON LOGIC (SLOWER SMOOTH SLIDE)
 // ==========================================
 const noBtn = document.getElementById("no-btn");
 let noInitialized = false;
@@ -30,8 +30,8 @@ let lastEscapeTime = 0;
 
 function slideNoButton() {
   const now = Date.now();
-  // Small cooldown prevents rapid-fire re-triggering while sliding
-  if (now - lastEscapeTime < 180) return;
+  // Match cooldown roughly to the slide duration so it glides smoothly
+  if (now - lastEscapeTime < 450) return;
   lastEscapeTime = now;
 
   if (!noInitialized) {
@@ -41,7 +41,6 @@ function slideNoButton() {
     noBtn.style.top = `${homeRect.top}px`;
     noBtn.style.margin = "0";
     noBtn.style.transform = "translate3d(0px, 0px, 0px)";
-    // Force reflow so the first slide animates smoothly from its starting spot
     void noBtn.offsetWidth;
     noInitialized = true;
   }
@@ -55,7 +54,6 @@ function slideNoButton() {
   const minTop = padding;
   const maxTop = Math.max(padding, window.innerHeight - btnHeight - padding);
 
-  // Pick a target position that is meaningfully far from the current spot
   const currentRect = noBtn.getBoundingClientRect();
   let targetLeft = currentRect.left;
   let targetTop = currentRect.top;
@@ -68,7 +66,7 @@ function slideNoButton() {
     targetLeft = candidateLeft;
     targetTop = candidateTop;
 
-    if (dist > 110) break;
+    if (dist > 90 && dist < 260) break;
   }
 
   const dx = targetLeft - homeRect.left;
@@ -86,7 +84,6 @@ noBtn.addEventListener("touchstart", (e) => {
   slideNoButton();
 }, { passive: false });
 
-// Keep button inside bounds if the window resizes
 window.addEventListener("resize", () => {
   if (!noInitialized || !homeRect) return;
   const rect = noBtn.getBoundingClientRect();
