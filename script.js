@@ -1,7 +1,7 @@
 // ==========================================
 // 1. CONFIGURATION (Replace with your Formspree URL to get emailed their answers)
 // ==========================================
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejowgy";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mkjbblol";
 
 // State to store their choices
 const datePlan = {
